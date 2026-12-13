@@ -5,7 +5,9 @@ description: Делать короткие ролики (10–30 с) на HyperF
 
 # Video Copilot
 
-Работай по `AGENTS.md` проекта (раздел «Видео (HyperFrames)»). Этот skill — порядок работы. Как писать композицию (HTML, GSAP, `data-*`) — в скиллах HyperFrames: вход `hyperframes`, дальше `motion-graphics` (короткий ролик без озвучки), `general-video` (многосценный), `hyperframes-core` (контракт), `hyperframes-animation` (движение и 3D).
+Работай по `AGENTS.md` проекта (раздел «Видео (HyperFrames)»). Этот skill — порядок работы. Как писать композицию (HTML, GSAP, `data-*`) — скилл `hyperframes`: контракт и порядок работы, а в его `references/` — сюжет (`story.md`), вид (`look.md`), движение (`motion.md`), звук (`sound.md`), титры (`captions.md`), раскадровка (`storyboard.md`), 3D и другие движки (`runtimes.md`, `path-tracing.md`), проверка (`review.md`). Готовые блоки и фоны — `hyperframes-registry`. `MOTION.md` — это design spec проекта: скилл `hyperframes` ищет его как `frame.md` / `design.md`, здесь вместо них `MOTION.md`.
+
+Скилл `hyperframes` предлагает отправить HyperFrames «usage note» (`npx hyperframes events …`) и смотреть остаток тарифа (`usage`): без «да» пользователя ничего не отправляй. Платные функции HyperFrames — `auto` (Auto-Edits), облачный рендер, скиллы `style-sampling` и `reverse-any-video` (тариф Pro) — только по отдельному «да» с ценой.
 
 ## Ты — наставник
 
@@ -24,7 +26,7 @@ description: Делать короткие ролики (10–30 с) на HyperF
 
 ## 0. Перед первым роликом
 
-1. `npx --yes hyperframes@0.8.157 doctor` — нужны Node.js 22+, FFmpeg, Chrome. Чего нет — предложи поставить сам (как в шаге 2 `INSTALL-VIDEO.md`) и ставь после «да».
+1. `npx --yes hyperframes@0.10.41 doctor` — нужны Node.js 22.19+, FFmpeg, Chrome. Чего нет — предложи поставить сам (как в шаге 2 `INSTALL-VIDEO.md`) и ставь после «да».
 2. Скиллы HyperFrames и `apple-design` должны быть в `.claude/skills` и `.agents/skills`. Нет — повтори шаги установки скиллов из `INSTALL-VIDEO.md` дополнения (он на GitHub: https://github.com/ilya0013/workshop-video-addon/blob/main/INSTALL-VIDEO.md).
 
 ## 1. Смысл — до графики
@@ -56,10 +58,14 @@ description: Делать короткие ролики (10–30 с) на HyperF
 1. Новый ролик — копия `videos/_template` в `videos/<номер>-<имя>/`, в `meta.json` поменяй `id`.
 2. План сцен таблицей: время / что в кадре / титр. Графику — после «да».
 3. После правки: `npm run check -- videos/<имя>` и `npm run snapshot -- videos/<имя> --at 3,8,13,18,23 -o snapshots/<имя>`. Смотри `snapshots/<имя>/contact-sheet.jpg` **глазами**: `check` пропускает часть вылетов текста за кадр. Частое: широкий шрифт вылезает за край, одинокий предлог в строке, акцентный цвет без контраста на светлом фоне.
+   Предупреждения `check` — советы по ремеслу, разбирай с пользователем простыми словами: `outside_safe_zone` — текст там, где в Reels/TikTok кнопки и подписи; `first_frame_empty` — пустой первый кадр (он же превью в соцсетях: пусть заголовок уже стоит на 0 с); `film_silent` — ролик без звука (предложи музыку, если тишина не нужна нарочно); `line_unread` — строка висит слишком мало для чтения; `dead_stretch` — больше 3 с ничего не меняется.
+   Одну сцену быстро посмотреть видео: `npx --yes hyperframes@0.10.41 render videos/<имя> --start 5 --end 10 -q draft -o renders/<имя>-кусок.mp4`.
 4. Покажи кадры, прими правки «как от дизайнера»: одна правка — одна вещь.
 5. Финальный рендер — один: `npm run render -- videos/<имя>` (`draft` третьим словом — быстрый черновик). Верь строке «ГОТОВО», а не коду возврата. Дай ссылку на `renders/<имя>.mp4`.
 
 Принятый ролик не переписывай: новая идея — новая папка (`02-…`, `03-…`). Так видно, что дал каждый приём.
+
+**Киношное размытие в движении** — одна строка: `data-motion-blur="on"` на корне композиции (элемент с `data-composition-id`). Предлагай для быстрых движений и «дорогого» вида; после — `check` и кадры (подробности — `hyperframes` → `references/motion.md`).
 
 ## 4. Звук — предложи варианты
 
@@ -75,18 +81,18 @@ description: Делать короткие ролики (10–30 с) на HyperF
 
 ```html
 <audio id="music" src="assets/music/track.mp3" data-start="0" data-duration="25" data-track-index="3"
-  data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0},{"t":0.4,"v":0.3},{"t":23.5,"v":0.3},{"t":25,"v":0}]}]}'></audio>
+  data-volume="1" data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0},{"t":0.4,"v":0.3},{"t":23.5,"v":0.3},{"t":25,"v":0}]}]}'></audio>
 <audio id="whoosh1" src="assets/sfx/whoosh-short.mp3" data-start="4.9" data-duration="0.8" data-track-index="4"></audio>
 ```
 
-- Кривая `data-automation` задаёт абсолютную громкость (перекрывает `data-volume`): фон — 0,3; под голосом — 0,12.
+- Громкость: `data-volume="1"`, уровень — в точках кривой `data-automation` (фон 0,3; под голосом 0,12). Кривая и `data-volume` перемножаются: `data-volume="0.3"` с кривой 0,3 даст 0,09 — на 10 дБ тише.
 - Голос: длительность каждой фразы — `ffprobe -v error -show_entries format=duration -of csv=p=0 <файл>`; сцену делай на 0,5–1 с длиннее фразы.
 - Проверка громкости: `ffmpeg -i renders/<имя>.mp4 -af volumedetect -vn -f null -` — фон около −24 дБ в среднем.
-- Ритмичный трек → `npx --yes hyperframes@0.8.157 beats videos/<имя>` и смены сцен на удары. Спокойный эмбиент так не синхронизируется.
+- Ритмичный трек → `npx --yes hyperframes@0.10.41 beats videos/<имя>` и смены сцен на удары. Спокойный эмбиент так не синхронизируется.
 
 ## 5. 3D
 
-Предлагай, когда нужна глубина и «вау»: стеклянные объекты, вращающийся продукт, частицы. Делается через Three.js (3D-графика в браузере); правила — `hyperframes-animation` → `adapters/three.md`. Проверенное здесь:
+Предлагай, когда нужна глубина и «вау»: стеклянные объекты, вращающийся продукт, частицы. Делается через Three.js (3D-графика в браузере); правила — `hyperframes` → `references/runtimes.md`; фотореалистичный свет и тени (медленно, только финальный рендер) — `references/path-tracing.md`. Проверенное здесь:
 
 - Время — только из события `hf-seek` (`renderAt(e.detail.time)`), никаких `requestAnimationFrame` и `Date.now`.
 - Размер и плотность пикселей фиксированы: `renderer.setSize(1080, 1920, false)`, `setPixelRatio(1)`; у корня обязательно `data-duration`.
@@ -106,4 +112,4 @@ Skill `apple-design`: аудит анимации, ранжированный с
 
 - Рендер падает с `Target closed` — добавь `--docker` к команде рендера (нужен запущенный Docker Desktop).
 - Пустой кадр или старый файл — смотри строку «ГОТОВО/ПРОВАЛ» скрипта и кадры в `snapshots/`.
-- Превью-студия (`npx --yes hyperframes@0.8.157 preview --background`, после — `--stop`) дописывает `data-hf-id` в исходник: правь поиском по тексту.
+- Превью-студия (`npx --yes hyperframes@0.10.41 preview --background`, после — `--stop`) дописывает `data-hf-id` в исходник: правь поиском по тексту.
