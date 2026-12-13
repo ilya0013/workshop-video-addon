@@ -5,7 +5,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync, statSync, existsSync, mkdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
-const HF = 'npx --yes hyperframes@0.8.157';
+const HF = 'npx --yes hyperframes@0.10.41';
 const [dir, quality = 'high'] = process.argv.slice(2);
 if (!dir || !existsSync(join(dir, 'index.html'))) {
   console.error('Укажите папку ролика с index.html, например: node scripts/render.mjs videos/01-test');
